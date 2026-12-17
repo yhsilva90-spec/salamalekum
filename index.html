@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#b91c1c" />
+  <title>Rodízio Habib's Premium — Contador</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="header-top">
+        <div>
+          <h1 class="title">Rodízio Habib's</h1>
+          <p class="subtitle">Modalidade Premium • Contador</p>
+        </div>
+        <div class="total-badge" aria-live="polite">
+          <span class="total-label">Total</span>
+          <span id="header-total" class="total-value">0</span>
+        </div>
+      </div>
+
+      <nav class="tabs" role="tablist">
+        <button id="tab-menu" class="tab active" role="tab" aria-selected="true" data-tab="menu">
+          Cardápio
+        </button>
+        <button id="tab-history" class="tab" role="tab" aria-selected="false" data-tab="history">
+          Histórico <span id="history-count" class="tab-badge">0</span>
+        </button>
+      </nav>
+    </header>
+
+    <main class="main">
+      <!-- Aba Cardápio -->
+      <section id="view-menu" class="view active">
+        <div class="toolbar">
+          <label class="filter-toggle">
+            <input type="checkbox" id="filter-eaten" />
+            <span>Mostrar apenas consumidos (&gt; 0)</span>
+          </label>
+        </div>
+
+        <div id="menu-container" class="menu-container"></div>
+      </section>
+
+      <!-- Aba Histórico -->
+      <section id="view-history" class="view" hidden>
+        <div id="history-container" class="history-container"></div>
+      </section>
+    </main>
+
+    <!-- Barra Inferior Fixa (apenas na aba Cardápio) -->
+    <footer id="bottom-bar" class="bottom-bar">
+      <div class="bottom-summary">
+        <span id="summary-text">0 itens selecionados</span>
+      </div>
+      <div class="bottom-actions">
+        <button id="btn-reset" class="btn btn-secondary" type="button" disabled>
+          Zerar
+        </button>
+        <button id="btn-save" class="btn btn-primary" type="button" disabled>
+          Salvar Dia
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

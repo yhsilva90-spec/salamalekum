@@ -1,0 +1,364 @@
+const MENU_CATEGORIES = [
+  {
+    id: "classicas",
+    title: "Bib'sfihas Clássicas",
+    items: [
+      { id: "carne", name: "Carne" },
+      { id: "calabresa-mussarela", name: "Calabresa com Mussarela" },
+      { id: "frango", name: "Frango" },
+    ],
+  },
+  {
+    id: "especiais",
+    title: "Bib'sfihas Especiais",
+    items: [
+      { id: "carne-mussarela", name: "Carne com Mussarela" },
+      { id: "queijo", name: "Queijo" },
+      { id: "italianinha", name: "Italianinha" },
+      { id: "espinafre-cremely", name: "Espinafre com Cremely" },
+      { id: "frango-cremely", name: "Frango com Cremely" },
+    ],
+  },
+  {
+    id: "folhadas-salgadas",
+    title: "Bib'sfihas Folhadas Salgadas",
+    items: [
+      { id: "quatro-queijos-cremely", name: "Quatro Queijos com Cremely" },
+      { id: "carne-vinagrete-alho", name: "Carne com Vinagrete e Molho de Alho" },
+      { id: "carne-cheddar-bacon", name: "Carne com Cheddar e Bacon" },
+    ],
+  },
+  {
+    id: "folhadas-doces",
+    title: "Esfihas Folhadas Doces",
+    items: [
+      { id: "folhada-chocolate", name: "Chocolate" },
+      { id: "folhada-doce-de-leite", name: "Doce de Leite" },
+      { id: "folhada-chocolate-branco", name: "Chocolate Branco" },
+    ],
+  },
+  {
+    id: "donuts",
+    title: "Donuts",
+    items: [{ id: "donuts-tradicional", name: "Donuts Tradicional" }],
+  },
+  {
+    id: "acompanhamentos",
+    title: "Acompanhamentos & Bebidas",
+    items: [
+      { id: "batata-frita", name: "Batata Frita (Opcional)" },
+      { id: "refil-refrigerante", name: "Refil Refrigerante 300ml" },
+      { id: "refil-cha-gelado", name: "Refil Chá Gelado 500ml" },
+    ],
+  },
+];
+
+const STORAGE_CURRENT_KEY = "habibs_rodizio_current_v1";
+const STORAGE_HISTORY_KEY = "habibs_rodizio_history_v1";
+
+let counts = loadCurrentCounts();
+let historyList = loadHistory();
+let showOnlyEaten = false;
+
+const menuContainer = document.getElementById("menu-container");
+const historyContainer = document.getElementById("history-container");
+const headerTotalEl = document.getElementById("header-total");
+const historyCountEl = document.getElementById("history-count");
+const summaryTextEl = document.getElementById("summary-text");
+const btnReset = document.getElementById("btn-reset");
+const btnSave = document.getElementById("btn-save");
+const filterEatenCheckbox = document.getElementById("filter-eaten");
+const bottomBar = document.getElementById("bottom-bar");
+const toastEl = document.getElementById("toast");
+
+const tabButtons = document.querySelectorAll(".tab");
+const viewMenu = document.getElementById("view-menu");
+const viewHistory = document.getElementById("view-history");
+
+function loadCurrentCounts() {
+  try {
+    const raw = localStorage.getItem(STORAGE_CURRENT_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveCurrentCounts() {
+  localStorage.setItem(STORAGE_CURRENT_KEY, JSON.stringify(counts));
+}
+
+function loadHistory() {
+  try {
+    const raw = localStorage.getItem(STORAGE_HISTORY_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveHistory() {
+  localStorage.setItem(STORAGE_HISTORY_KEY, JSON.stringify(historyList));
+}
+
+function getCount(itemId) {
+  return counts[itemId] || 0;
+}
+
+function getTotalCount() {
+  return Object.values(counts).reduce((sum, val) => sum + val, 0);
+}
+
+function updateCount(itemId, delta) {
+  const next = Math.max(0, getCount(itemId) + delta);
+  if (next === 0) {
+    delete counts[itemId];
+  } else {
+    counts[itemId] = next;
+  }
+  saveCurrentCounts();
+  renderMenu();
+  updateSummary();
+}
+
+function updateSummary() {
+  const total = getTotalCount();
+  headerTotalEl.textContent = String(total);
+  summaryTextEl.textContent =
+    total === 1 ? "1 item consumido" : `${total} itens consumidos`;
+  btnReset.disabled = total === 0;
+  btnSave.disabled = total === 0;
+  historyCountEl.textContent = String(historyList.length);
+}
+
+function renderMenu() {
+  menuContainer.innerHTML = "";
+
+  let hasAnyVisible = false;
+
+  MENU_CATEGORIES.forEach((category) => {
+    const visibleItems = showOnlyEaten
+      ? category.items.filter((item) => getCount(item.id) > 0)
+      : category.items;
+
+    if (visibleItems.length === 0) return;
+    hasAnyVisible = true;
+
+    const groupEl = document.createElement("section");
+    groupEl.className = "category-group";
+
+    const titleEl = document.createElement("h2");
+    titleEl.className = "category-title";
+    titleEl.textContent = category.title;
+    groupEl.appendChild(titleEl);
+
+    const listEl = document.createElement("div");
+    listEl.className = "item-list";
+
+    visibleItems.forEach((item) => {
+      const qty = getCount(item.id);
+      const card = document.createElement("div");
+      card.className = `item-card${qty > 0 ? " has-count" : ""}`;
+
+      const info = document.createElement("div");
+      info.className = "item-info";
+      const nameEl = document.createElement("div");
+      nameEl.className = "item-name";
+      nameEl.textContent = item.name;
+      info.appendChild(nameEl);
+
+      const controls = document.createElement("div");
+      controls.className = "item-controls";
+
+      const btnMinus = document.createElement("button");
+      btnMinus.type = "button";
+      btnMinus.className = "btn-counter";
+      btnMinus.textContent = "−";
+      btnMinus.ariaLabel = `Remover 1 ${item.name}`;
+      btnMinus.disabled = qty === 0;
+      btnMinus.addEventListener("click", () => updateCount(item.id, -1));
+
+      const countEl = document.createElement("span");
+      countEl.className = "item-count";
+      countEl.textContent = String(qty);
+
+      const btnPlus = document.createElement("button");
+      btnPlus.type = "button";
+      btnPlus.className = "btn-counter btn-plus";
+      btnPlus.textContent = "+";
+      btnPlus.ariaLabel = `Adicionar 1 ${item.name}`;
+      btnPlus.addEventListener("click", () => updateCount(item.id, 1));
+
+      controls.append(btnMinus, countEl, btnPlus);
+      card.append(info, controls);
+      listEl.appendChild(card);
+    });
+
+    groupEl.appendChild(listEl);
+    menuContainer.appendChild(groupEl);
+  });
+
+  if (!hasAnyVisible) {
+    const empty = document.createElement("div");
+    empty.className = "empty-state";
+    empty.textContent = "Nenhum item consumido ainda.";
+    menuContainer.appendChild(empty);
+  }
+}
+
+function renderHistory() {
+  historyContainer.innerHTML = "";
+
+  if (historyList.length === 0) {
+    const empty = document.createElement("div");
+    empty.className = "empty-state";
+    empty.textContent =
+      "Nenhum dia salvo ainda. Adicione itens no cardápio e toque em \"Salvar Dia\".";
+    historyContainer.appendChild(empty);
+    return;
+  }
+
+  historyList.forEach((entry) => {
+    const card = document.createElement("article");
+    card.className = "history-card";
+
+    const header = document.createElement("div");
+    header.className = "history-header";
+
+    const meta = document.createElement("div");
+    const dateEl = document.createElement("div");
+    dateEl.className = "history-date";
+    dateEl.textContent = formatDateTime(entry.savedAt);
+
+    const totalEl = document.createElement("div");
+    totalEl.className = "history-total";
+    totalEl.textContent = `Total: ${entry.total} ${entry.total === 1 ? "item" : "itens"}`;
+
+    meta.append(dateEl, totalEl);
+
+    const btnDel = document.createElement("button");
+    btnDel.type = "button";
+    btnDel.className = "btn-delete";
+    btnDel.textContent = "Excluir";
+    btnDel.addEventListener("click", () => deleteHistoryEntry(entry.id));
+
+    header.append(meta, btnDel);
+
+    const list = document.createElement("ul");
+    list.className = "history-items";
+
+    entry.items.forEach((item) => {
+      const li = document.createElement("li");
+      li.className = "history-item-row";
+
+      const nameSpan = document.createElement("span");
+      nameSpan.textContent = item.name;
+
+      const qtySpan = document.createElement("span");
+      qtySpan.className = "history-item-qty";
+      qtySpan.textContent = `${item.qty}x`;
+
+      li.append(nameSpan, qtySpan);
+      list.appendChild(li);
+    });
+
+    card.append(header, list);
+    historyContainer.appendChild(card);
+  });
+}
+
+function formatDateTime(isoString) {
+  const date = new Date(isoString);
+  return date.toLocaleString("pt-BR", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
+function saveCurrentDay() {
+  const total = getTotalCount();
+  if (total === 0) return;
+
+  const items = [];
+  MENU_CATEGORIES.forEach((cat) => {
+    cat.items.forEach((item) => {
+      const qty = getCount(item.id);
+      if (qty > 0) {
+        items.push({ id: item.id, name: item.name, qty });
+      }
+    });
+  });
+
+  const entry = {
+    id: Date.now().toString(),
+    savedAt: new Date().toISOString(),
+    total,
+    items,
+  };
+
+  historyList.unshift(entry);
+  saveHistory();
+  updateSummary();
+  renderHistory();
+  showToast("Consumo do dia salvo no navegador!");
+}
+
+function deleteHistoryEntry(id) {
+  historyList = historyList.filter((entry) => entry.id !== id);
+  saveHistory();
+  updateSummary();
+  renderHistory();
+  showToast("Registro excluído.");
+}
+
+function resetCurrent() {
+  if (getTotalCount() === 0) return;
+  if (!confirm("Zerar a contagem atual?")) return;
+  counts = {};
+  saveCurrentCounts();
+  renderMenu();
+  updateSummary();
+  showToast("Contagem zerada.");
+}
+
+let toastTimer;
+function showToast(message) {
+  toastEl.textContent = message;
+  toastEl.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    toastEl.classList.remove("show");
+  }, 2400);
+}
+
+tabButtons.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const target = btn.dataset.tab;
+    tabButtons.forEach((b) => {
+      const isActive = b.dataset.tab === target;
+      b.classList.toggle("active", isActive);
+      b.setAttribute("aria-selected", String(isActive));
+    });
+
+    const isMenu = target === "menu";
+    viewMenu.hidden = !isMenu;
+    viewHistory.hidden = isMenu;
+    bottomBar.style.display = isMenu ? "flex" : "none";
+  });
+});
+
+filterEatenCheckbox.addEventListener("change", (e) => {
+  showOnlyEaten = e.target.checked;
+  renderMenu();
+});
+
+btnSave.addEventListener("click", saveCurrentDay);
+btnReset.addEventListener("click", resetCurrent);
+
+// Inicialização
+renderMenu();
+renderHistory();
+updateSummary();
