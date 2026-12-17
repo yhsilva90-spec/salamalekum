@@ -644,27 +644,65 @@ function startTranceBeat() {
       tranceAudioCtx.resume();
     }
 
-    const notes = [110, 110, 146.83, 130.81, 164.81, 110, 196, 146.83];
+    // 138 BPM (~108ms por semicolcheia) estilo Darude Sandstorm / Psytrance
+    const leadPattern = [
+      329.63, 329.63, 329.63, 329.63, 329.63, 0,
+      329.63, 329.63, 329.63, 329.63, 329.63, 392.00, 392.00, 392.00, 392.00, 392.00,
+      293.66, 293.66, 293.66, 293.66, 293.66, 0,
+      246.94, 246.94, 329.63, 329.63, 329.63, 329.63, 329.63, 0, 0, 0
+    ];
     let step = 0;
 
     tranceInterval = setInterval(() => {
       if (!tranceAudioCtx || !document.body.classList.contains("julio-mode")) return;
       const now = tranceAudioCtx.currentTime;
-      const osc = tranceAudioCtx.createOscillator();
-      const gain = tranceAudioCtx.createGain();
 
-      osc.type = step % 4 === 0 ? "sawtooth" : "triangle";
-      osc.frequency.setValueAtTime(notes[step % notes.length], now);
+      // Kick a cada 4 steps (4/4)
+      if (step % 4 === 0) {
+        const kickOsc = tranceAudioCtx.createOscillator();
+        const kickGain = tranceAudioCtx.createGain();
+        kickOsc.type = "sine";
+        kickOsc.frequency.setValueAtTime(140, now);
+        kickOsc.frequency.exponentialRampToValueAtTime(42, now + 0.09);
+        kickGain.gain.setValueAtTime(0.22, now);
+        kickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+        kickOsc.connect(kickGain);
+        kickGain.connect(tranceAudioCtx.destination);
+        kickOsc.start(now);
+        kickOsc.stop(now + 0.11);
+      }
 
-      gain.gain.setValueAtTime(0.06, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+      // Baixo offbeat (contratempo)
+      if (step % 4 === 2) {
+        const bassOsc = tranceAudioCtx.createOscillator();
+        const bassGain = tranceAudioCtx.createGain();
+        bassOsc.type = "sawtooth";
+        bassOsc.frequency.setValueAtTime(82.41, now);
+        bassGain.gain.setValueAtTime(0.08, now);
+        bassGain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+        bassOsc.connect(bassGain);
+        bassGain.connect(tranceAudioCtx.destination);
+        bassOsc.start(now);
+        bassOsc.stop(now + 0.1);
+      }
 
-      osc.connect(gain);
-      gain.connect(tranceAudioCtx.destination);
-      osc.start(now);
-      osc.stop(now + 0.15);
+      // Lead agitado estilo Sandstorm
+      const freq = leadPattern[step % leadPattern.length];
+      if (freq > 0) {
+        const leadOsc = tranceAudioCtx.createOscillator();
+        const leadGain = tranceAudioCtx.createGain();
+        leadOsc.type = "sawtooth";
+        leadOsc.frequency.setValueAtTime(freq, now);
+        leadGain.gain.setValueAtTime(0.055, now);
+        leadGain.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
+        leadOsc.connect(leadGain);
+        leadGain.connect(tranceAudioCtx.destination);
+        leadOsc.start(now);
+        leadOsc.stop(now + 0.09);
+      }
+
       step++;
-    }, 160);
+    }, 108);
   } catch {
     // Ignora se o navegador bloquear áudio
   }

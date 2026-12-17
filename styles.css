@@ -808,3 +808,10 @@ body.julio-mode.julio-theme-acid::before {
     );
   animation: tranceVortex 5s linear infinite reverse;
 }
+
+.habibs-logo {
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+  display: block;
+}
