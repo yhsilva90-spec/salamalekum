@@ -815,3 +815,12 @@ body.julio-mode.julio-theme-acid::before {
   object-fit: contain;
   display: block;
 }
+
+/* Exibir logo apenas no modo JULIO! */
+.habibs-icon {
+  display: none;
+}
+
+body.julio-mode .habibs-icon {
+  display: flex;
+}
