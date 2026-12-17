@@ -567,3 +567,11 @@ body.julio-mode .bottom-summary {
 body.julio-mode .habibs-icon {
   animation: julioPulse 0.6s ease-in-out infinite;
 }
+
+.item-desc {
+  margin-top: 2px;
+  font-size: 0.78rem;
+  font-style: italic;
+  color: rgba(255, 255, 255, 0.72);
+  line-height: 1.3;
+}

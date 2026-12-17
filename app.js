@@ -23,7 +23,12 @@ const MENU_CATEGORIES = [
     id: "folhadas-salgadas",
     title: "Bib'sfihas Folhadas Salgadas",
     items: [
-      { id: "quatro-queijos-cremely", name: "Quatro Queijos com Cremely" },
+      {
+        id: "quatro-queijos-cremely",
+        name: "Quatro Queijos com Cremely",
+        julioName: "Queijos",
+        julioDesc: "Descrição placeholder do modo Julio...",
+      },
       { id: "carne-vinagrete-alho", name: "Carne com Vinagrete e Molho de Alho" },
       { id: "carne-cheddar-bacon", name: "Carne com Cheddar e Bacon" },
     ],
@@ -201,12 +206,20 @@ function renderMenu() {
       const card = document.createElement("div");
       card.className = `item-card${qty > 0 ? " has-count" : ""}`;
 
+      const isJulio = document.body.classList.contains("julio-mode");
       const info = document.createElement("div");
       info.className = "item-info";
       const nameEl = document.createElement("div");
       nameEl.className = "item-name";
-      nameEl.textContent = item.name;
+      nameEl.textContent = isJulio && item.julioName ? item.julioName : item.name;
       info.appendChild(nameEl);
+
+      if (isJulio) {
+        const descEl = document.createElement("div");
+        descEl.className = "item-desc";
+        descEl.textContent = item.julioDesc || "Descrição placeholder do modo Julio...";
+        info.appendChild(descEl);
+      }
 
       if (category.isCustom) {
         const delBtn = document.createElement("button");
@@ -453,6 +466,7 @@ const btnJulio = document.getElementById("btn-julio");
 if (btnJulio) {
   btnJulio.addEventListener("click", () => {
     const isActive = document.body.classList.toggle("julio-mode");
+    renderMenu();
     showToast(isActive ? "MODO JULIO! ATIVADO 🔥🌈" : "Modo normal ativado");
   });
 }
