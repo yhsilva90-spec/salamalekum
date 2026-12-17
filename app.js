@@ -3,20 +3,20 @@ const MENU_CATEGORIES = [
     id: "classicas",
     title: "Bib'sfihas Clássicas",
     items: [
-      { id: "carne", name: "Carne" },
-      { id: "calabresa-mussarela", name: "Calabresa com Mussarela" },
-      { id: "frango", name: "Frango" },
+      { id: "carne", name: "Carne", julioDesc: "Neh" },
+      { id: "calabresa-mussarela", name: "Calabresa com Mussarela", julioDesc: "Neh" },
+      { id: "frango", name: "Frango", julioDesc: "Favorito do Pipi" },
     ],
   },
   {
     id: "especiais",
     title: "Bib'sfihas Especiais",
     items: [
-      { id: "carne-mussarela", name: "Carne com Mussarela" },
+      { id: "carne-mussarela", name: "Carne com Mussarela", julioDesc: "Neh" },
       { id: "queijo", name: "Queijo" },
-      { id: "italianinha", name: "Italianinha" },
-      { id: "espinafre-cremely", name: "Espinafre com Cremely" },
-      { id: "frango-cremely", name: "Frango com Cremely" },
+      { id: "italianinha", name: "Italianinha", julioDesc: "Favorita do Tiozinho" },
+      { id: "espinafre-cremely", name: "Espinafre com Cremely", julioDesc: "Aipim?" },
+      { id: "frango-cremely", name: "Frango com Cremely", julioDesc: "Segunda favorita do Pipi" },
     ],
   },
   {
@@ -27,10 +27,10 @@ const MENU_CATEGORIES = [
         id: "quatro-queijos-cremely",
         name: "Quatro Queijos com Cremely",
         julioName: "Queijos",
-        julioDesc: "Descrição placeholder do modo Julio...",
+        julioDesc: "Alguém disse QUEIJOS?",
       },
-      { id: "carne-vinagrete-alho", name: "Carne com Vinagrete e Molho de Alho" },
-      { id: "carne-cheddar-bacon", name: "Carne com Cheddar e Bacon" },
+      { id: "carne-vinagrete-alho", name: "Carne com Vinagrete e Molho de Alho", julioDesc: "A prima gostosa" },
+      { id: "carne-cheddar-bacon", name: "Carne com Cheddar e Bacon", julioDesc: "A prima feia" },
     ],
   },
   {
@@ -38,7 +38,7 @@ const MENU_CATEGORIES = [
     title: "Esfihas Folhadas Doces",
     items: [
       { id: "folhada-chocolate", name: "Chocolate" },
-      { id: "folhada-doce-de-leite", name: "Doce de Leite" },
+      { id: "folhada-doce-de-leite", name: "Doce de Leite", julioDesc: "A prima gostosa. G.O.A.T 💎" },
       { id: "folhada-chocolate-branco", name: "Chocolate Branco" },
     ],
   },
@@ -214,10 +214,10 @@ function renderMenu() {
       nameEl.textContent = isJulio && item.julioName ? item.julioName : item.name;
       info.appendChild(nameEl);
 
-      if (isJulio) {
+      if (isJulio && item.julioDesc) {
         const descEl = document.createElement("div");
         descEl.className = "item-desc";
-        descEl.textContent = item.julioDesc || "Descrição placeholder do modo Julio...";
+        descEl.textContent = item.julioDesc;
         info.appendChild(descEl);
       }
 
