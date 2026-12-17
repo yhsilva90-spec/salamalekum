@@ -695,3 +695,24 @@ if (btnJulio) {
     }
   });
 }
+
+const JULIO_THEMES = [
+  { cls: "julio-theme-vortex", label: "Vórtice Psytrance 🌀" },
+  { cls: "julio-theme-rave", label: "Rave Laser ⚡" },
+  { cls: "julio-theme-vaporwave", label: "Vaporwave 80s 🌴" },
+  { cls: "julio-theme-acid", label: "Acid Trip 🍄" },
+];
+let lastJulioTheme = null;
+
+if (btnJulio) {
+  btnJulio.addEventListener("click", () => {
+    JULIO_THEMES.forEach((t) => document.body.classList.remove(t.cls));
+    if (document.body.classList.contains("julio-mode")) {
+      const candidates = JULIO_THEMES.filter((t) => t.cls !== lastJulioTheme);
+      const picked = candidates[Math.floor(Math.random() * candidates.length)];
+      lastJulioTheme = picked.cls;
+      document.body.classList.add(picked.cls);
+      showToast(`MODO JULIO: ${picked.label}`);
+    }
+  });
+}
