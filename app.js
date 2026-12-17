@@ -326,10 +326,19 @@ function renderHistory() {
     dateEl.textContent = formatDateTime(entry.savedAt);
 
     const totalEl = document.createElement("div");
-    totalEl.className = "history-total";
-    totalEl.textContent = `Total: ${entry.total} ${entry.total === 1 ? "item" : "itens"}`;
+    totalEl.className = "history-total-badge";
+    totalEl.textContent = `Total do dia: ${entry.total} ${entry.total === 1 ? "item" : "itens"}`;
 
     meta.append(dateEl, totalEl);
+
+    const actions = document.createElement("div");
+    actions.className = "history-actions";
+
+    const btnEdit = document.createElement("button");
+    btnEdit.type = "button";
+    btnEdit.className = "btn-edit";
+    btnEdit.textContent = "Editar";
+    btnEdit.addEventListener("click", () => openEditModal(entry.id));
 
     const btnDel = document.createElement("button");
     btnDel.type = "button";
@@ -337,7 +346,8 @@ function renderHistory() {
     btnDel.textContent = "Excluir";
     btnDel.addEventListener("click", () => deleteHistoryEntry(entry.id));
 
-    header.append(meta, btnDel);
+    actions.append(btnEdit, btnDel);
+    header.append(meta, actions);
 
     const list = document.createElement("ul");
     list.className = "history-items";
@@ -400,9 +410,14 @@ function saveCurrentDay() {
 
   historyList.unshift(entry);
   saveHistory();
+
+  counts = {};
+  saveCurrentCounts();
+  renderMenu();
   updateSummary();
   renderHistory();
-  showToast("Consumo do dia salvo no navegador!");
+  switchTab("history");
+  showToast("Consumo do dia salvo no histórico!");
 }
 
 function deleteHistoryEntry(id) {
@@ -433,20 +448,21 @@ function showToast(message) {
   }, 2400);
 }
 
-tabButtons.forEach((btn) => {
-  btn.addEventListener("click", () => {
-    const target = btn.dataset.tab;
-    tabButtons.forEach((b) => {
-      const isActive = b.dataset.tab === target;
-      b.classList.toggle("active", isActive);
-      b.setAttribute("aria-selected", String(isActive));
-    });
-
-    const isMenu = target === "menu";
-    viewMenu.hidden = !isMenu;
-    viewHistory.hidden = isMenu;
-    bottomBar.style.display = isMenu ? "flex" : "none";
+function switchTab(target) {
+  tabButtons.forEach((b) => {
+    const isActive = b.dataset.tab === target;
+    b.classList.toggle("active", isActive);
+    b.setAttribute("aria-selected", String(isActive));
   });
+
+  const isMenu = target === "menu";
+  viewMenu.hidden = !isMenu;
+  viewHistory.hidden = isMenu;
+  bottomBar.style.display = isMenu ? "flex" : "none";
+}
+
+tabButtons.forEach((btn) => {
+  btn.addEventListener("click", () => switchTab(btn.dataset.tab));
 });
 
 filterEatenCheckbox.addEventListener("change", (e) => {
@@ -470,3 +486,128 @@ if (btnJulio) {
     showToast(isActive ? "MODO JULIO! ATIVADO 🔥🌈" : "Modo normal ativado");
   });
 }
+
+// Modal de Edição de Histórico
+const editModal = document.getElementById("edit-modal");
+const editModalDate = document.getElementById("edit-modal-date");
+const editModalBody = document.getElementById("edit-modal-body");
+const editModalTotal = document.getElementById("edit-modal-total");
+const btnCloseModal = document.getElementById("btn-close-modal");
+const btnCancelEdit = document.getElementById("btn-cancel-edit");
+const btnSaveEdit = document.getElementById("btn-save-edit");
+
+let editingEntryId = null;
+let editingCounts = {};
+let editingCatalog = [];
+
+function openEditModal(entryId) {
+  const entry = historyList.find((e) => e.id === entryId);
+  if (!entry) return;
+
+  editingEntryId = entryId;
+  editingCounts = {};
+  entry.items.forEach((item) => {
+    editingCounts[item.id] = item.qty;
+  });
+
+  const catalogMap = new Map();
+  MENU_CATEGORIES.forEach((cat) => {
+    cat.items.forEach((item) => catalogMap.set(item.id, item));
+  });
+  customItems.forEach((item) => catalogMap.set(item.id, item));
+  entry.items.forEach((item) => {
+    if (!catalogMap.has(item.id)) {
+      catalogMap.set(item.id, { id: item.id, name: item.name });
+    }
+  });
+  editingCatalog = Array.from(catalogMap.values());
+
+  editModalDate.textContent = formatDateTime(entry.savedAt);
+  renderEditModalBody();
+  editModal.hidden = false;
+}
+
+function renderEditModalBody() {
+  editModalBody.innerHTML = "";
+  let total = 0;
+
+  editingCatalog.forEach((item) => {
+    const qty = editingCounts[item.id] || 0;
+    total += qty;
+
+    const card = document.createElement("div");
+    card.className = `item-card${qty > 0 ? " has-count" : ""}`;
+
+    const info = document.createElement("div");
+    info.className = "item-info";
+    const nameEl = document.createElement("div");
+    nameEl.className = "item-name";
+    nameEl.textContent = item.name;
+    info.appendChild(nameEl);
+
+    const controls = document.createElement("div");
+    controls.className = "item-controls";
+
+    const btnMinus = document.createElement("button");
+    btnMinus.type = "button";
+    btnMinus.className = "btn-counter";
+    btnMinus.textContent = "−";
+    btnMinus.disabled = qty === 0;
+    btnMinus.addEventListener("click", () => {
+      editingCounts[item.id] = Math.max(0, (editingCounts[item.id] || 0) - 1);
+      renderEditModalBody();
+    });
+
+    const countEl = document.createElement("span");
+    countEl.className = "item-count";
+    countEl.textContent = String(qty);
+
+    const btnPlus = document.createElement("button");
+    btnPlus.type = "button";
+    btnPlus.className = "btn-counter btn-plus";
+    btnPlus.textContent = "+";
+    btnPlus.addEventListener("click", () => {
+      editingCounts[item.id] = (editingCounts[item.id] || 0) + 1;
+      renderEditModalBody();
+    });
+
+    controls.append(btnMinus, countEl, btnPlus);
+    card.append(info, controls);
+    editModalBody.appendChild(card);
+  });
+
+  editModalTotal.textContent = `Total: ${total} ${total === 1 ? "item" : "itens"}`;
+}
+
+function closeEditModal() {
+  editModal.hidden = true;
+  editingEntryId = null;
+}
+
+function saveEditModal() {
+  const entry = historyList.find((e) => e.id === editingEntryId);
+  if (!entry) return;
+
+  const updatedItems = [];
+  let total = 0;
+  editingCatalog.forEach((item) => {
+    const qty = editingCounts[item.id] || 0;
+    if (qty > 0) {
+      updatedItems.push({ id: item.id, name: item.name, qty });
+      total += qty;
+    }
+  });
+
+  entry.items = updatedItems;
+  entry.total = total;
+  saveHistory();
+  renderHistory();
+  updateSummary();
+  closeEditModal();
+  showToast("Dia atualizado com sucesso!");
+}
+
+btnCloseModal.addEventListener("click", closeEditModal);
+btnCancelEdit.addEventListener("click", closeEditModal);
+btnSaveEdit.addEventListener("click", saveEditModal);
+editModal.querySelector(".modal-backdrop").addEventListener("click", closeEditModal);
