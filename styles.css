@@ -699,3 +699,82 @@ body.julio-mode .habibs-icon {
   display: flex;
   gap: 8px;
 }
+
+/* === MODO JULIO! TRANCE PSICODÉLICO === */
+@keyframes tranceVortex {
+  0% { transform: translate(-50%, -50%) rotate(0deg) scale(1); filter: hue-rotate(0deg); }
+  50% { transform: translate(-50%, -50%) rotate(180deg) scale(1.25); filter: hue-rotate(180deg); }
+  100% { transform: translate(-50%, -50%) rotate(360deg) scale(1); filter: hue-rotate(360deg); }
+}
+
+@keyframes julioFloat {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  25% { transform: translateY(-2px) rotate(0.4deg); }
+  75% { transform: translateY(2px) rotate(-0.4deg); }
+}
+
+@keyframes julioChromatic {
+  0%, 100% { text-shadow: -2px 0 #00f5d4, 2px 0 #ff007f; }
+  50% { text-shadow: 2px 0 #ffee00, -2px 0 #8b5cf6; }
+}
+
+@keyframes emojiBurst {
+  0% { opacity: 1; transform: translate(-50%, -50%) scale(0.6) rotate(0deg); }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(1.6) rotate(360deg); }
+}
+
+body.julio-mode {
+  background: #090014;
+  overflow-x: hidden;
+}
+
+body.julio-mode .app {
+  background: transparent;
+  position: relative;
+  z-index: 1;
+}
+
+body.julio-mode::before {
+  content: "";
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: 220vmax;
+  height: 220vmax;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    repeating-conic-gradient(
+      from 0deg,
+      rgba(255, 0, 128, 0.38) 0deg 15deg,
+      rgba(0, 245, 212, 0.38) 15deg 30deg,
+      rgba(139, 92, 246, 0.38) 30deg 45deg,
+      rgba(255, 230, 0, 0.35) 45deg 60deg
+    ),
+    radial-gradient(circle, rgba(255, 0, 128, 0.5) 0%, rgba(9, 0, 20, 0.92) 70%);
+  animation: tranceVortex 8s linear infinite;
+}
+
+body.julio-mode .title {
+  animation: julioChromatic 0.45s infinite;
+}
+
+body.julio-mode .item-card {
+  background: rgba(14, 8, 28, 0.78);
+  backdrop-filter: blur(10px);
+  animation: julioSpinHue 2.5s linear infinite, julioFloat 2.4s ease-in-out infinite;
+}
+
+body.julio-mode .btn-plus {
+  background: linear-gradient(135deg, #ff007f, #00f5d4);
+  border: none;
+  box-shadow: 0 0 12px rgba(0, 245, 212, 0.7);
+}
+
+.julio-particle {
+  position: fixed;
+  z-index: 60;
+  font-size: 1.5rem;
+  pointer-events: none;
+  animation: emojiBurst 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}

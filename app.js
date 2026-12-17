@@ -611,3 +611,87 @@ btnCloseModal.addEventListener("click", closeEditModal);
 btnCancelEdit.addEventListener("click", closeEditModal);
 btnSaveEdit.addEventListener("click", saveEditModal);
 editModal.querySelector(".modal-backdrop").addEventListener("click", closeEditModal);
+
+// === EFEITOS PSICODÉLICOS & TRANCE NO MODO JULIO! ===
+const JULIO_EMOJIS = ["🥙", "🌈", "🔥", "💎", "👽", "🍄", "⚡", "🌀"];
+let tranceAudioCtx = null;
+let tranceInterval = null;
+
+function spawnJulioParticles(x, y, count = 6) {
+  for (let i = 0; i < count; i++) {
+    const el = document.createElement("span");
+    el.className = "julio-particle";
+    el.textContent = JULIO_EMOJIS[Math.floor(Math.random() * JULIO_EMOJIS.length)];
+    el.style.left = `${x}px`;
+    el.style.top = `${y}px`;
+    const angle = Math.random() * Math.PI * 2;
+    const dist = 50 + Math.random() * 90;
+    el.style.setProperty("--tx", `${Math.cos(angle) * dist}px`);
+    el.style.setProperty("--ty", `${Math.sin(angle) * dist - 30}px`);
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 950);
+  }
+}
+
+function startTranceBeat() {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    if (!tranceAudioCtx) {
+      tranceAudioCtx = new AudioCtx();
+    }
+    if (tranceAudioCtx.state === "suspended") {
+      tranceAudioCtx.resume();
+    }
+
+    const notes = [110, 110, 146.83, 130.81, 164.81, 110, 196, 146.83];
+    let step = 0;
+
+    tranceInterval = setInterval(() => {
+      if (!tranceAudioCtx || !document.body.classList.contains("julio-mode")) return;
+      const now = tranceAudioCtx.currentTime;
+      const osc = tranceAudioCtx.createOscillator();
+      const gain = tranceAudioCtx.createGain();
+
+      osc.type = step % 4 === 0 ? "sawtooth" : "triangle";
+      osc.frequency.setValueAtTime(notes[step % notes.length], now);
+
+      gain.gain.setValueAtTime(0.06, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+
+      osc.connect(gain);
+      gain.connect(tranceAudioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.15);
+      step++;
+    }, 160);
+  } catch {
+    // Ignora se o navegador bloquear áudio
+  }
+}
+
+function stopTranceBeat() {
+  if (tranceInterval) {
+    clearInterval(tranceInterval);
+    tranceInterval = null;
+  }
+}
+
+document.addEventListener("click", (e) => {
+  if (!document.body.classList.contains("julio-mode")) return;
+  if (e.target.closest(".btn-plus")) {
+    spawnJulioParticles(e.clientX || window.innerWidth / 2, e.clientY || window.innerHeight / 2, 7);
+  }
+});
+
+if (btnJulio) {
+  btnJulio.addEventListener("click", (e) => {
+    const isActive = document.body.classList.contains("julio-mode");
+    if (isActive) {
+      spawnJulioParticles(e.clientX || window.innerWidth / 2, e.clientY || window.innerHeight / 2, 14);
+      startTranceBeat();
+    } else {
+      stopTranceBeat();
+    }
+  });
+}
