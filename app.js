@@ -448,3 +448,11 @@ btnReset.addEventListener("click", resetCurrent);
 renderMenu();
 renderHistory();
 updateSummary();
+
+const btnJulio = document.getElementById("btn-julio");
+if (btnJulio) {
+  btnJulio.addEventListener("click", () => {
+    const isActive = document.body.classList.toggle("julio-mode");
+    showToast(isActive ? "MODO JULIO! ATIVADO 🔥🌈" : "Modo normal ativado");
+  });
+}
