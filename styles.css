@@ -410,3 +410,62 @@ body {
   opacity: 1;
   transform: translateX(-50%) translateY(0);
 }
+
+/* Custom Items */
+.btn-remove-custom {
+  margin-top: 4px;
+  background: transparent;
+  border: none;
+  color: var(--danger);
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 2px 0;
+  cursor: pointer;
+}
+
+.custom-add-section {
+  margin-top: 8px;
+  margin-bottom: 16px;
+}
+
+.custom-add-form {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.custom-add-input {
+  flex: 1;
+  height: 46px;
+  padding: 0 14px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 0.94rem;
+  color: var(--text);
+  outline: none;
+}
+
+.custom-add-input:focus {
+  border-color: var(--primary);
+}
+
+.btn-custom-add {
+  width: 46px;
+  height: 46px;
+  border-radius: var(--radius);
+  border: none;
+  background: var(--primary);
+  color: #ffffff;
+  font-size: 1.5rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.btn-custom-add:active {
+  transform: scale(0.95);
+}

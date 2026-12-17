@@ -42,22 +42,15 @@ const MENU_CATEGORIES = [
     title: "Donuts",
     items: [{ id: "donuts-tradicional", name: "Donuts Tradicional" }],
   },
-  {
-    id: "acompanhamentos",
-    title: "Acompanhamentos & Bebidas",
-    items: [
-      { id: "batata-frita", name: "Batata Frita (Opcional)" },
-      { id: "refil-refrigerante", name: "Refil Refrigerante 300ml" },
-      { id: "refil-cha-gelado", name: "Refil Chá Gelado 500ml" },
-    ],
-  },
 ];
 
 const STORAGE_CURRENT_KEY = "habibs_rodizio_current_v1";
 const STORAGE_HISTORY_KEY = "habibs_rodizio_history_v1";
+const STORAGE_CUSTOM_KEY = "habibs_rodizio_custom_items_v1";
 
 let counts = loadCurrentCounts();
 let historyList = loadHistory();
+let customItems = loadCustomItems();
 let showOnlyEaten = false;
 
 const menuContainer = document.getElementById("menu-container");
@@ -101,6 +94,44 @@ function saveHistory() {
   localStorage.setItem(STORAGE_HISTORY_KEY, JSON.stringify(historyList));
 }
 
+function loadCustomItems() {
+  try {
+    const raw = localStorage.getItem(STORAGE_CUSTOM_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveCustomItems() {
+  localStorage.setItem(STORAGE_CUSTOM_KEY, JSON.stringify(customItems));
+}
+
+function addCustomItem(name) {
+  const trimmed = name.trim();
+  if (!trimmed) return;
+  const newItem = {
+    id: `custom-${Date.now()}`,
+    name: trimmed,
+  };
+  customItems.push(newItem);
+  saveCustomItems();
+  renderMenu();
+  showToast(`"${trimmed}" adicionado!`);
+}
+
+function deleteCustomItem(itemId) {
+  customItems = customItems.filter((item) => item.id !== itemId);
+  saveCustomItems();
+  if (counts[itemId]) {
+    delete counts[itemId];
+    saveCurrentCounts();
+  }
+  renderMenu();
+  updateSummary();
+  showToast("Item personalizado excluído.");
+}
+
 function getCount(itemId) {
   return counts[itemId] || 0;
 }
@@ -136,7 +167,17 @@ function renderMenu() {
 
   let hasAnyVisible = false;
 
-  MENU_CATEGORIES.forEach((category) => {
+  const allCategories = [...MENU_CATEGORIES];
+  if (customItems.length > 0) {
+    allCategories.push({
+      id: "personalizados",
+      title: "Personalizados",
+      isCustom: true,
+      items: customItems,
+    });
+  }
+
+  allCategories.forEach((category) => {
     const visibleItems = showOnlyEaten
       ? category.items.filter((item) => getCount(item.id) > 0)
       : category.items;
@@ -166,6 +207,15 @@ function renderMenu() {
       nameEl.className = "item-name";
       nameEl.textContent = item.name;
       info.appendChild(nameEl);
+
+      if (category.isCustom) {
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "btn-remove-custom";
+        delBtn.textContent = "Excluir";
+        delBtn.addEventListener("click", () => deleteCustomItem(item.id));
+        info.appendChild(delBtn);
+      }
 
       const controls = document.createElement("div");
       controls.className = "item-controls";
@@ -203,6 +253,38 @@ function renderMenu() {
     empty.className = "empty-state";
     empty.textContent = "Nenhum item consumido ainda.";
     menuContainer.appendChild(empty);
+  }
+
+  if (!showOnlyEaten) {
+    const addSection = document.createElement("section");
+    addSection.className = "custom-add-section";
+
+    const form = document.createElement("form");
+    form.className = "custom-add-form";
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const val = input.value;
+      if (val.trim()) {
+        addCustomItem(val);
+      }
+    });
+
+    const input = document.createElement("input");
+    input.type = "text";
+    input.className = "custom-add-input";
+    input.placeholder = "Adicionar item (ex: Batata Frita, Kibe...)";
+    input.maxLength = 60;
+    input.setAttribute("aria-label", "Nome do item personalizado");
+
+    const addBtn = document.createElement("button");
+    addBtn.type = "submit";
+    addBtn.className = "btn-custom-add";
+    addBtn.textContent = "+";
+    addBtn.setAttribute("aria-label", "Adicionar item personalizado");
+
+    form.append(input, addBtn);
+    addSection.appendChild(form);
+    menuContainer.appendChild(addSection);
   }
 }
 
@@ -283,7 +365,11 @@ function saveCurrentDay() {
   if (total === 0) return;
 
   const items = [];
-  MENU_CATEGORIES.forEach((cat) => {
+  const allCategories = [
+    ...MENU_CATEGORIES,
+    { id: "personalizados", items: customItems },
+  ];
+  allCategories.forEach((cat) => {
     cat.items.forEach((item) => {
       const qty = getCount(item.id);
       if (qty > 0) {
