@@ -894,3 +894,27 @@ body.julio-shake .app {
 body.julio-mode .julio-rank-banner {
   display: block;
 }
+
+/* === MODO ZÉQUINHA & MODO RELATO DO JACARÉ === */
+body.julio-mode.julio-theme-zequinha::before {
+  background:
+    repeating-conic-gradient(
+      from 0deg,
+      rgba(255, 200, 0, 0.45) 0deg 20deg,
+      rgba(255, 0, 100, 0.45) 20deg 40deg,
+      rgba(0, 220, 255, 0.45) 40deg 60deg
+    );
+  animation: tranceVortex 6s linear infinite;
+}
+
+body.julio-mode.julio-theme-jacare::before {
+  background:
+    linear-gradient(rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.35)),
+    url("https://media1.tenor.com/m/U5abLO6SVbsAAAAd/jacar%C3%A9-dance-meme.gif") center / cover no-repeat;
+  animation: none;
+  width: 100vw;
+  height: 100vh;
+  top: 0;
+  left: 0;
+  transform: none;
+}

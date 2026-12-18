@@ -866,3 +866,56 @@ if (btnJulio) {
 }
 
 updateJulioRank();
+
+// === ÁUDIOS REAIS: MODO ZÉQUINHA & MODO RELATO DO JACARÉ ===
+JULIO_THEMES.push(
+  { cls: "julio-theme-zequinha", label: "Modo Zéquinha 🐱" },
+  { cls: "julio-theme-jacare", label: "Relato do Jacaré 🐊" }
+);
+
+let activeCustomAudio = null;
+let customAudioTimer = null;
+
+function stopCustomAudios() {
+  clearTimeout(customAudioTimer);
+  customAudioTimer = null;
+  if (activeCustomAudio) {
+    activeCustomAudio.pause();
+    activeCustomAudio.currentTime = 0;
+    activeCustomAudio = null;
+  }
+}
+
+function playAudioSequence(files, gapMs = 2000) {
+  stopCustomAudios();
+  let idx = 0;
+
+  function playNext() {
+    if (!document.body.classList.contains("julio-mode")) return;
+    const audio = new Audio(files[idx % files.length]);
+    activeCustomAudio = audio;
+    audio.addEventListener("ended", () => {
+      if (!document.body.classList.contains("julio-mode")) return;
+      idx++;
+      customAudioTimer = setTimeout(playNext, gapMs);
+    });
+    audio.play().catch(() => {});
+  }
+
+  playNext();
+}
+
+if (btnJulio) {
+  btnJulio.addEventListener("click", () => {
+    stopCustomAudios();
+    if (!document.body.classList.contains("julio-mode")) return;
+
+    if (document.body.classList.contains("julio-theme-zequinha")) {
+      stopTranceBeat();
+      playAudioSequence(["assets/zequinha2.mp3", "assets/zequinha1.mp3"], 2200);
+    } else if (document.body.classList.contains("julio-theme-jacare")) {
+      stopTranceBeat();
+      playAudioSequence(["assets/jacare.mp3"], 1500);
+    }
+  });
+}
