@@ -754,3 +754,115 @@ if (btnJulio) {
     }
   });
 }
+
+// === INSANIDADE MÁXIMA: PATENTE, COMBO, TERREMOTO, CHUVA & VIBRAÇÃO ===
+const rankBanner = document.createElement("div");
+rankBanner.className = "julio-rank-banner";
+const toolbarEl = document.querySelector(".toolbar");
+if (toolbarEl && toolbarEl.parentNode) {
+  toolbarEl.parentNode.insertBefore(rankBanner, toolbarEl.nextSibling);
+}
+
+function getJulioRank(total) {
+  if (total === 0) return "Aquecendo os Motores 🔥";
+  if (total < 10) return "Iniciante da Esfiha 🥙";
+  if (total < 20) return "Amassador Oficial 💪";
+  if (total < 30) return "Lenda do Salão 👑";
+  if (total < 40) return "Terror do Garçom 😱";
+  return "DEUS SUPREMO DO RODÍZIO 💎⚡";
+}
+
+function updateJulioRank() {
+  const total = getTotalCount();
+  rankBanner.textContent = `PATENTE: ${getJulioRank(total)}`;
+}
+
+let comboCount = 0;
+let comboTimer = null;
+
+function triggerCombo() {
+  comboCount++;
+  clearTimeout(comboTimer);
+  comboTimer = setTimeout(() => {
+    comboCount = 0;
+  }, 1800);
+
+  if (comboCount >= 2) {
+    const pop = document.createElement("div");
+    pop.className = "julio-combo-pop";
+    pop.textContent =
+      comboCount >= 5
+        ? `ULTRA COMBO x${comboCount}! ⚡🔥`
+        : `COMBO x${comboCount}! 🔥`;
+    document.body.appendChild(pop);
+    setTimeout(() => pop.remove(), 880);
+  }
+}
+
+function triggerMilestoneInsanity(total) {
+  document.body.classList.remove("julio-shake");
+  void document.body.offsetWidth;
+  document.body.classList.add("julio-shake");
+  setTimeout(() => document.body.classList.remove("julio-shake"), 500);
+
+  if (navigator.vibrate) {
+    navigator.vibrate([60, 40, 100]);
+  }
+
+  for (let i = 0; i < 28; i++) {
+    const drop = document.createElement("span");
+    drop.className = "julio-rain-item";
+    drop.textContent = JULIO_EMOJIS[Math.floor(Math.random() * JULIO_EMOJIS.length)];
+    drop.style.left = `${Math.random() * 96}vw`;
+    drop.style.setProperty("--dur", `${1.4 + Math.random() * 1.4}s`);
+    drop.style.animationDelay = `${Math.random() * 0.35}s`;
+    document.body.appendChild(drop);
+    setTimeout(() => drop.remove(), 3200);
+  }
+
+  showToast(`🔥 ${total} ITENS! O GARÇOM TÁ CHORANDO! 😱`);
+}
+
+function playPlusBlip() {
+  try {
+    if (!tranceAudioCtx) return;
+    const now = tranceAudioCtx.currentTime;
+    const osc = tranceAudioCtx.createOscillator();
+    const gain = tranceAudioCtx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(520 + Math.min(comboCount, 10) * 60, now);
+    osc.frequency.exponentialRampToValueAtTime(980, now + 0.08);
+    gain.gain.setValueAtTime(0.08, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+    osc.connect(gain);
+    gain.connect(tranceAudioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.1);
+  } catch {
+    // Ignora
+  }
+}
+
+document.addEventListener("click", (e) => {
+  if (!document.body.classList.contains("julio-mode")) return;
+  if (e.target.closest(".btn-plus")) {
+    if (navigator.vibrate) navigator.vibrate(25);
+    playPlusBlip();
+    triggerCombo();
+    updateJulioRank();
+    const total = getTotalCount();
+    if (total > 0 && total % 10 === 0) {
+      triggerMilestoneInsanity(total);
+    }
+  } else if (e.target.closest(".btn-counter")) {
+    updateJulioRank();
+  }
+});
+
+if (btnJulio) {
+  btnJulio.addEventListener("click", () => {
+    updateJulioRank();
+  });
+}
+
+updateJulioRank();
