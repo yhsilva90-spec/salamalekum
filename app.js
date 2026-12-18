@@ -843,7 +843,7 @@ updateJulioRank();
 // === ÁUDIOS REAIS: MODO ZÉQUINHA & MODO RELATO DO JACARÉ ===
 JULIO_THEMES.push(
   { cls: "julio-theme-zequinha", label: "Modo Zéquinha 🐱" },
-  { cls: "julio-theme-jacare", label: "Relato do Jacaré 🐊" }
+  { cls: "julio-theme-jacare", label: "Rela no Jacaré 🐊" }
 );
 
 let activeCustomAudio = null;
