@@ -763,39 +763,13 @@ if (toolbarEl && toolbarEl.parentNode) {
   toolbarEl.parentNode.insertBefore(rankBanner, toolbarEl.nextSibling);
 }
 
-function getJulioRank(total) {
-  if (total === 0) return "Aquecendo os Motores 🔥";
-  if (total < 10) return "Iniciante da Esfiha 🥙";
-  if (total < 20) return "Amassador Oficial 💪";
-  if (total < 30) return "Lenda do Salão 👑";
-  if (total < 40) return "Terror do Garçom 😱";
-  return "DEUS SUPREMO DO RODÍZIO 💎⚡";
-}
-
 function updateJulioRank() {
   const total = getTotalCount();
-  rankBanner.textContent = `PATENTE: ${getJulioRank(total)}`;
-}
-
-let comboCount = 0;
-let comboTimer = null;
-
-function triggerCombo() {
-  comboCount++;
-  clearTimeout(comboTimer);
-  comboTimer = setTimeout(() => {
-    comboCount = 0;
-  }, 1800);
-
-  if (comboCount >= 2) {
-    const pop = document.createElement("div");
-    pop.className = "julio-combo-pop";
-    pop.textContent =
-      comboCount >= 5
-        ? `ULTRA COMBO x${comboCount}! ⚡🔥`
-        : `COMBO x${comboCount}! 🔥`;
-    document.body.appendChild(pop);
-    setTimeout(() => pop.remove(), 880);
+  if (total > 30) {
+    rankBanner.textContent = "Orgulho do Xupeta 🏆🔥";
+    rankBanner.style.display = "";
+  } else {
+    rankBanner.style.display = "none";
   }
 }
 
@@ -830,7 +804,7 @@ function playPlusBlip() {
     const osc = tranceAudioCtx.createOscillator();
     const gain = tranceAudioCtx.createGain();
     osc.type = "sine";
-    osc.frequency.setValueAtTime(520 + Math.min(comboCount, 10) * 60, now);
+    osc.frequency.setValueAtTime(520, now);
     osc.frequency.exponentialRampToValueAtTime(980, now + 0.08);
     gain.gain.setValueAtTime(0.08, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
@@ -848,7 +822,6 @@ document.addEventListener("click", (e) => {
   if (e.target.closest(".btn-plus")) {
     if (navigator.vibrate) navigator.vibrate(25);
     playPlusBlip();
-    triggerCombo();
     updateJulioRank();
     const total = getTotalCount();
     if (total > 0 && total % 10 === 0) {
