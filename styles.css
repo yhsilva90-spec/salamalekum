@@ -910,7 +910,7 @@ body.julio-mode.julio-theme-zequinha::before {
 body.julio-mode.julio-theme-jacare::before {
   background:
     linear-gradient(rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.35)),
-    url("https://media1.tenor.com/m/U5abLO6SVbsAAAAd/jacar%C3%A9-dance-meme.gif") center / cover no-repeat;
+    #090014 url("https://media1.tenor.com/m/U5abLO6SVbsAAAAd/jacar%C3%A9-dance-meme.gif") center / contain no-repeat;
   animation: none;
   width: 100vw;
   height: 100vh;
